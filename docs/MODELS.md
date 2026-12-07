@@ -3,7 +3,85 @@
 This page outlines the models defining our database schema and is intended for developers
 
 ## EER Diagram
-![EER Diagram](images/eer_diagram.png)
+
+This diagram shows the application models, their key fields, and the Django user referenced by `pending_change`. Update it alongside changes to the models or their relationships.
+
+```mermaid
+erDiagram
+    direction LR
+
+    industry |o..o{ company : classifies
+    status |o..o{ company : describes
+    grower |o..o{ company : classifies
+    industry |o..o{ pending_company : classifies
+    status |o..o{ pending_company : describes
+    grower |o..o{ pending_company : classifies
+
+    company }o..o{ solution : has
+    company }o..o{ category : has
+    company }o..o{ stakeholder_group : has
+    company }o..o{ stage : has
+    company }o..o{ product_group : has
+
+    pending_company }o..o{ solution : has
+    pending_company }o..o{ category : has
+    pending_company }o..o{ stakeholder_group : has
+    pending_company }o..o{ stage : has
+    pending_company }o..o{ product_group : has
+
+    company |o..o{ pending_change : "is target of"
+    pending_company |o..o{ pending_change : "supplies proposed data for"
+    auth_user |o..o{ pending_change : authors
+    pending_company |o..o{ upload_index : "is referenced by text ID"
+    category |o..o{ stakeholder_group : "is referenced by integer ID"
+
+    company {
+        bigint id PK
+        string Name
+        string Country
+        string parentCompany "Free text"
+        bigint Industry_id FK
+        bigint Status_id FK
+        bigint Grower_id FK
+    }
+    pending_company {
+        bigint id PK
+        string Name
+        string Country
+        string parentCompany "Free text"
+        bigint Industry_id FK
+        bigint Status_id FK
+        bigint Grower_id FK
+        uuid import_batch_id "Temporary import token"
+    }
+    pending_change {
+        bigint id PK
+        bigint company_id FK
+        bigint pending_company_id FK
+        int author_id FK
+        string changeType
+        string status
+        datetime created_at
+        uuid upload_batch "Batch review token"
+    }
+    upload_index {
+        bigint id PK
+        string pendingID "Application-managed reference"
+    }
+    stakeholder_group {
+        bigint id PK
+        string stakeholderGroup
+        int category "Application-managed reference"
+    }
+    resource {
+        bigint id PK
+        string type
+        string title
+        smallint priority
+    }
+```
+
+The two edges labeled **referenced by ID** represent application-managed references without database foreign-key constraints. `CompanyDetail` is abstract and supplies the fields shared by `company` and `pending_company`.
 
 ## `company` Model
 
@@ -80,7 +158,7 @@ Companies have five many-to-many fields:
 4. Stage
 5. Solution
 
-Each of these attributes has 3 tables associated with it to keep track of the attributes, what attributes companies have, and what attributes pending companies have. This relationship can be clearly seen on the right of the [EER diagram](#eer-diagram) at the top of the page.
+Each attribute has a reference table and separate Django-generated join tables for `company` and `pending_company`. The [EER diagram](#eer-diagram) represents those join tables with many-to-many edges.
 
 ## `resource` Model
 
@@ -98,4 +176,4 @@ This table holds all the resources that can be managed in the admin tools. For i
 
 ## Django Models
 
-There are many other tables not listed above that Django creates to manage its own internal models. They have to do with users, groups, permissions, and migrations and can be seen on the left of the [EER diagram](#eer-diagram) at the top of the page. Documentation on users and authentication can be found [here](https://docs.djangoproject.com/en/5.2/topics/auth/default/).
+Django manages tables for users, groups, permissions, and migration history. The [EER diagram](#eer-diagram) shows `auth_user` because it is the target of the `pending_change.author_id` foreign key. See the [Django authentication documentation](https://docs.djangoproject.com/en/5.2/topics/auth/default/) for details on users, groups, and permissions.
