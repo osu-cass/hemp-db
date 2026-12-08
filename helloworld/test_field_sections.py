@@ -6,7 +6,7 @@ from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 from .forms import COMPANY_FIELD_SECTIONS, PendingCompanyForm
-from .models import Company
+from .models import Company, Industry
 from .permissions import EDIT_COMPANIES
 from .test_support import CompanyWorkflowHelpers
 
@@ -37,7 +37,7 @@ class SectionPageTests(CompanyWorkflowHelpers, TestCase):
     def _assert_sections_in_order(self, response):
         """Check every legend appears once, in order."""
         content = response.content.decode()
-        positions = [content.find(f'<legend class="h5 border-bottom pb-1">{title}</legend>') for title in TITLES]
+        positions = [content.find(f'<legend class="company-section-title">{title}</legend>') for title in TITLES]
         self.assertNotIn(-1, positions)
         self.assertEqual(positions, sorted(positions))
 
@@ -57,6 +57,31 @@ class SectionPageTests(CompanyWorkflowHelpers, TestCase):
             '<span class="text-danger" aria-hidden="true">*</span> Name</label>',
         )
 
+    def test_heading_names_the_company(self):
+        """Name the company being edited in the heading."""
+        response = self.client.get(reverse("edit-company", args=[self.company.pk]))
+
+        self.assertContains(response, '<h1 class="h4 mt-3 mb-1">Edit company: Acme</h1>')
+
     def test_create_modal(self):
         """Group the create modal fields."""
         self._assert_sections_in_order(self.client.get(reverse("companies")))
+
+
+class FieldDisplayTests(TestCase):
+    """Labels and options read as plain words."""
+
+    def test_raw_field_names_get_readable_labels(self):
+        """Show "Parent company" instead of the model name parentCompany."""
+        form = PendingCompanyForm()
+
+        self.assertEqual(form["parentCompany"].label, "Parent company")
+        self.assertEqual(form["Naics"].label, "NAICS code")
+
+    def test_lookup_options_omit_field_prefix(self):
+        """List "Cultivation", not "Industry: Cultivation"."""
+        industry = Industry.objects.create(industry="Cultivation")
+
+        choices = dict(PendingCompanyForm().fields["Industry"].choices)
+
+        self.assertEqual(choices[industry.pk], "Cultivation")

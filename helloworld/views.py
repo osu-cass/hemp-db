@@ -362,8 +362,9 @@ def edit_company(request: HttpRequest, id: int) -> HttpResponse:
         email_admins('edited', new_company.Name, pending_change.id, request.get_host())
         return redirect('/companies')  # Redirect to a success page
 
-    # An invalid bound form re-renders with its errors and entered values
-    return render(request, 'edit_companies.html', {'form': form, 'company': company})
+    # An invalid bound form re-renders with its errors and entered values.
+    # Validation writes entered values onto company, so the heading uses the saved copy.
+    return render(request, 'edit_companies.html', {'form': form, 'company': original_company})
 
 def check_if_location_edited(company: Company, new_company: PendingCompany) -> bool:
     """
