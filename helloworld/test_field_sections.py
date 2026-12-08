@@ -63,6 +63,13 @@ class SectionPageTests(CompanyWorkflowHelpers, TestCase):
 
         self.assertContains(response, '<h1 class="h4 mt-3 mb-1">Edit company: Acme</h1>')
 
+    def test_rejected_edit_starts_dirty(self):
+        """Keep the leave-page warning on after a submission fails validation."""
+        url = reverse("edit-company", args=[self.company.pk])
+
+        self.assertNotContains(self.client.get(url), "data-unsaved")
+        self.assertContains(self.client.post(url, {"Name": ""}), "data-unsaved")
+
     def test_create_modal(self):
         """Group the create modal fields."""
         self._assert_sections_in_order(self.client.get(reverse("companies")))

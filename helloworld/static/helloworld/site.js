@@ -50,7 +50,8 @@ for (const field of document.querySelectorAll("[data-us-state]")) {
 
 for (const form of document.querySelectorAll("form[data-warn-unsaved]")) {
   const values = () => JSON.stringify(Array.from(new FormData(form)));
-  const original = values();
+  // A rejected submission re-renders unsaved values, so it starts dirty
+  const original = "unsaved" in form.dataset ? null : values();
   const warn = (event) => {
     event.preventDefault();
     event.returnValue = true;

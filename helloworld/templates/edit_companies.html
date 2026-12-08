@@ -22,7 +22,7 @@
     <span class="text-danger" aria-hidden="true">*</span> = required
   </p>
 
-  <form data-warn-unsaved id="upload_form" method="post" action="{% url 'edit-company' company.id %}">
+  <form data-warn-unsaved{% if form.errors %} data-unsaved{% endif %} id="upload_form" method="post" action="{% url 'edit-company' company.id %}">
 
     {% csrf_token %}
     {% include "partials/company_form_sections.html" %}

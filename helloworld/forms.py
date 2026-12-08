@@ -215,6 +215,7 @@ class PendingCompanyForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        """Set readable labels and option text, style widgets, and pick the State control."""
         super().__init__(*args, **kwargs)
         for name, label in COMPANY_FIELD_LABELS.items():
             self.fields[name].label = label
