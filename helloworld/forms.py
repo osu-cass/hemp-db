@@ -1,3 +1,5 @@
+from operator import attrgetter
+
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
@@ -14,6 +16,63 @@ from .models import Status
 from .models import Resources
 from .locations import US_COUNTRY_ALIASES, US_STATE_CHOICES, US_STATES, clean_location, is_us_country
 from .validators import HTTPS_URL_MESSAGE
+
+
+# Company form sections in display order (AB#5402). Each editable field appears once.
+# Order within a section packs the 4-column grid; see COMPANY_FIELD_WIDTHS.
+COMPANY_FIELD_SECTIONS = (
+    ("Identity", (
+        "Name", "parentCompany", "Industry", "Status", "Grower", "pubPriv", "Website",
+        "Founded", "Employees", "Ticker", "Naics", "Description",
+    )),
+    ("Location", (
+        "Address", "City", "State", "ZIP", "Country", "Headquarters", "Latitude", "Longitude",
+    )),
+    ("Sales and products", (
+        "Sales", "Product", "Products", "productName", "ProductsPageUrl", "SKU", "onMarket",
+        "productGroup",
+    )),
+    ("Classification", ("Category", "stakeholderGroup", "Stage", "Solutions")),
+    ("Contact", ("Phone", "Email", "Principal", "Stakeholder", "sasContact")),
+    ("Operations", ("processingFocus", "facilitySize", "biomassCap", "extractionType", "GMP")),
+    ("Notes", ("Notes", "news", "reviews")),
+    ("Record", ("SrcKey", "dateCreated")),
+)
+
+# Grid columns a field spans: "wide" is 2 of 4, "full" is the whole row. Others take 1.
+COMPANY_FIELD_WIDTHS = {
+    "Name": "wide", "parentCompany": "wide", "Website": "wide", "Description": "full",
+    "Address": "wide", "Headquarters": "wide",
+    "ProductsPageUrl": "wide", "productGroup": "full",
+    "Category": "full", "stakeholderGroup": "full", "Stage": "full", "Solutions": "full",
+    "Email": "wide",
+    "processingFocus": "wide", "extractionType": "wide",
+    "Notes": "full", "news": "wide", "reviews": "wide",
+}
+
+# Labels for fields whose model names read poorly.
+COMPANY_FIELD_LABELS = {
+    "parentCompany": "Parent company",
+    "pubPriv": "Public or private",
+    "Naics": "NAICS code",
+    "Latitude": "Latitude (up to 6 decimals)",
+    "Longitude": "Longitude (up to 6 decimals)",
+    "productName": "Product name",
+    "onMarket": "On market",
+    "productGroup": "Product groups",
+    "Category": "Categories",
+    "stakeholderGroup": "Stakeholder groups",
+    "Stage": "Stages",
+    "sasContact": "SAS contact",
+    "processingFocus": "Processing focus",
+    "facilitySize": "Facility size",
+    "biomassCap": "Biomass capacity",
+    "extractionType": "Extraction type",
+    "news": "News",
+    "reviews": "Reviews",
+    "SrcKey": "Source key",
+    "dateCreated": "Date created",
+}
 
 
 class StateWidget(forms.TextInput):
@@ -114,6 +173,16 @@ class CompanyForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
+def add_bootstrap_classes(fields):
+    """Give every widget the Bootstrap class for its control type."""
+    for field in fields.values():
+        widget = field.widget
+        if isinstance(widget, forms.Select):
+            widget.attrs["class"] = "form-select"
+        else:
+            widget.attrs["class"] = "form-control"
+
+
 class PendingCompanyForm(forms.ModelForm):
     required_css_class = 'required'
     Solutions = forms.ModelMultipleChoiceField(
@@ -142,14 +211,31 @@ class PendingCompanyForm(forms.ModelForm):
         fields = "__all__"
         # One message whether the form field or the model validator rejects it.
         error_messages = {"ProductsPageUrl": {"invalid": HTTPS_URL_MESSAGE}}
-        widgets = {"State": StateWidget}
+        widgets = {
+            "State": StateWidget,
+            "Description": forms.Textarea(attrs={"rows": 3}),
+            "Notes": forms.Textarea(attrs={"rows": 3}),
+            "news": forms.Textarea(attrs={"rows": 2}),
+            "reviews": forms.Textarea(attrs={"rows": 2}),
+        }
 
     def __init__(self, *args, **kwargs):
+        """Set readable labels and option text, style widgets, and pick the State control."""
         super().__init__(*args, **kwargs)
-        self.fields['Latitude'].label = "Latitude (Up to 6 decimals)"
-        self.fields['Longitude'].label = "Longitude (Up to 6 decimals)"
-        self.fields['State'].label = "State"
+        for name, label in COMPANY_FIELD_LABELS.items():
+            self.fields[name].label = label
+        # Options read "Cultivation", not the model's "Industry: Cultivation"
+        for name in ("Industry", "Status", "Grower"):
+            self.fields[name].label_from_instance = attrgetter(name.lower())
+        add_bootstrap_classes(self.fields)
         self.fields['State'].widget.us_country = is_us_country(self['Country'].value())
+
+    def sections(self):
+        """Return (title, [(bound field, width)]) pairs in display order."""
+        return [
+            (title, [(self[name], COMPANY_FIELD_WIDTHS.get(name, "")) for name in names])
+            for title, names in COMPANY_FIELD_SECTIONS
+        ]
 
     def clean(self):
         """Store a USPS State code and check ZIP format for USA companies."""

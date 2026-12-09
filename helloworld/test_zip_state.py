@@ -149,7 +149,7 @@ class EditFormTests(ZipStateFormTestBase):
         """Enable the USPS dropdown and disable the text box for a USA company."""
         response = self.client.get(reverse("edit-company", args=[self.company.pk]))
 
-        self.assertContains(response, '<label for="id_State">State:</label>', html=True)
+        self.assertContains(response, '<label for="id_State" class="form-label d-block mb-1">State</label>', html=True)
         self.assertContains(response, '<select name="State" class="form-select" id="id_State">')
         self.assertContains(response, '<option value="OR" selected>Oregon (OR)</option>', html=True)
         self.assertContains(response, 'disabled hidden>')
@@ -162,7 +162,7 @@ class EditFormTests(ZipStateFormTestBase):
         response = self.client.get(reverse("edit-company", args=[self.company.pk]))
 
         self.assertContains(response, '<select name="State" class="form-select" disabled hidden>')
-        self.assertContains(response, 'value="Ontario" maxlength="250" id="id_State">')
+        self.assertContains(response, 'value="Ontario" maxlength="250" class="form-control" id="id_State">')
 
     def test_unmapped_us_state_stays_selected(self):
         """Keep an unmapped value selected so the edit page can't blank it silently."""

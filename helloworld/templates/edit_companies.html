@@ -5,9 +5,10 @@
 {% endblock %}
 
 {% block content %}
+<div class="company-edit-page">
 
   {% if messages %}
-    <div class="alert alert-success alert-dismissible fade show" role="alert" style="width: 40vw; margin-left: 20px; margin-top: 10px;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert" style="width: 40vw; margin-top: 10px;">
       {% for message in messages %}
         <li{% if message.tags %} class="{{ message.tags }}"{% endif %} style="list-style-type: none;">{{ message }}</li>
       {% endfor %}
@@ -15,35 +16,24 @@
     </div>
   {% endif %}
 
-  <h4 class="modal-title">Edit</h4>
+  <h1 class="h4 mt-3 mb-1">Edit company: {{ company.Name }}</h1>
 
-  <p>
-    * = required
+  <p class="text-muted small">
+    <span class="text-danger" aria-hidden="true">*</span> = required
   </p>
 
-  <form id="upload_form" method="post" action="{% url 'edit-company' company.id %}">
+  <form data-warn-unsaved{% if form.errors %} data-unsaved{% endif %} id="upload_form" method="post" action="{% url 'edit-company' company.id %}">
 
     {% csrf_token %}
-    <div style="display: block; margin-left: 10px; margin-right: 10px;">
-      {% for field in form %}
-        {% if field.field.required %}
-          <p>* {{ field.label_tag }}</p>
-        {% else %}
-          <p> {{ field.label_tag }} </p>
-        {% endif %}
-        <p> {{ field }} </p>
-        {% for error in field.errors %}
-          <p class="text-danger small"> {{ field.label }}: {{ error }} </p>
-        {% endfor %}
-      {% endfor %}
+    {% include "partials/company_form_sections.html" %}
 
+    <div class="company-form-actions">
       {% for error in form.non_field_errors %}
-        <p class="text-danger small"> {{ error }} </p>
+        <p class="text-danger small mb-0 me-auto"> {{ error }} </p>
       {% endfor %}
-    </div>
-    <div class="modalFooter">
-      <button type="submit" class="btn btn-danger" value="Submit" style="float: right; margin: 5px;">Submit</button>
+      <button type="submit" class="btn btn-danger" value="Submit">Submit</button>
     </div>
   </form>
+</div>
 
 {% endblock %}

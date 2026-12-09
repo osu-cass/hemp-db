@@ -47,3 +47,25 @@ for (const field of document.querySelectorAll("[data-us-state]")) {
   });
   country.addEventListener("input", sync);
 }
+
+for (const form of document.querySelectorAll("form[data-warn-unsaved]")) {
+  const values = () => JSON.stringify(Array.from(new FormData(form)));
+  // A rejected submission re-renders unsaved values, so it starts dirty
+  const original = "unsaved" in form.dataset ? null : values();
+  const warn = (event) => {
+    event.preventDefault();
+    event.returnValue = true;
+  };
+  const updateWarning = () => {
+    if (values() === original) {
+      window.removeEventListener("beforeunload", warn);
+    } else {
+      window.addEventListener("beforeunload", warn);
+    }
+  };
+
+  form.addEventListener("input", updateWarning);
+  form.addEventListener("change", updateWarning);
+  form.addEventListener("submit", () => window.removeEventListener("beforeunload", warn));
+  window.addEventListener("pageshow", updateWarning);
+}

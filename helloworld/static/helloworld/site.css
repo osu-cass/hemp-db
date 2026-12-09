@@ -10,6 +10,73 @@
   list-style-type: none;
 }
 
+/* Width is explicit: the page sits in a flex column, where auto margins shrink it to content */
+.company-edit-page {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 1rem clamp(1rem, 4vw, 2rem);
+}
+
+.company-section {
+  container-type: inline-size;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem 1.25rem;
+  background: #fff;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+}
+
+.company-section-title {
+  margin-bottom: 1rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.company-section-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+  clear: both;
+}
+
+.company-field--wide {
+  grid-column: span 2;
+}
+
+.company-field--full {
+  grid-column: 1 / -1;
+}
+
+@container (max-width: 44rem) {
+  .company-section-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 26rem) {
+  .company-section-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .company-field--wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Submit stays reachable at any scroll position. */
+.company-form-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  background: var(--bs-light);
+  border-top: 1px solid var(--bs-border-color);
+}
+
 .pending-change-row {
   cursor: pointer;
 }
