@@ -173,20 +173,10 @@ class CompanyForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-def _checkbox_choices(queryset):
-    """Return an optional many-to-many field shown as checkboxes."""
-    return forms.ModelMultipleChoiceField(
-        queryset=queryset, widget=forms.CheckboxSelectMultiple, required=False
-    )
-
-
 def add_bootstrap_classes(fields):
     """Give every widget the Bootstrap class for its control type."""
     for field in fields.values():
         widget = field.widget
-        # Django puts a checkbox group's class on its wrapper too; site.css styles those
-        if isinstance(widget, forms.CheckboxSelectMultiple):
-            continue
         if isinstance(widget, forms.Select):
             widget.attrs["class"] = "form-select"
         else:
@@ -195,11 +185,26 @@ def add_bootstrap_classes(fields):
 
 class PendingCompanyForm(forms.ModelForm):
     required_css_class = 'required'
-    Solutions = _checkbox_choices(Solution.objects.all())
-    Category = _checkbox_choices(Category.objects.all())
-    stakeholderGroup = _checkbox_choices(stakeholderGroups.objects.all())
-    Stage = _checkbox_choices(Stage.objects.all())
-    productGroup = _checkbox_choices(ProductGroup.objects.all())
+    Solutions = forms.ModelMultipleChoiceField(
+            queryset=Solution.objects.all(),
+            widget=forms.SelectMultiple(attrs={'class': 'form-select', 'size': '8', 'style': 'margin-bottom: 10px;'}),
+            required=False)
+    Category = forms.ModelMultipleChoiceField(
+            queryset=Category.objects.all(),
+            widget=forms.SelectMultiple(attrs={'class': 'form-select', 'size': '8', 'style': 'margin-bottom: 10px;'}),
+            required=False)
+    stakeholderGroup = forms.ModelMultipleChoiceField(
+            queryset=stakeholderGroups.objects.all(),
+            widget=forms.SelectMultiple(attrs={'class': 'form-select', 'size': '8', 'style': 'margin-bottom: 10px;'}),
+            required=False)
+    Stage = forms.ModelMultipleChoiceField(
+            queryset=Stage.objects.all(),
+            widget=forms.SelectMultiple(attrs={'class': 'form-select', 'size': '8', 'style': 'margin-bottom: 10px;'}),
+            required=False)
+    productGroup = forms.ModelMultipleChoiceField(
+            queryset=ProductGroup.objects.all(),
+            widget=forms.SelectMultiple(attrs={'class': 'form-select', 'size': '8', 'style': 'margin-bottom: 10px;'}),
+            required=False)
 
     class Meta:
         model = PendingCompany

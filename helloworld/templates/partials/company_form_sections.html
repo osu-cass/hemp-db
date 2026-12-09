@@ -4,19 +4,11 @@
     <legend class="company-section-title">{{ title }}</legend>
     <div class="company-section-fields">
       {% for field, width in fields %}
-        {% if field.widget_type == "checkboxselectmultiple" %}
-          <fieldset class="company-field company-field--{{ width }}">
-            <legend class="form-label mb-1">{{ field.label }}</legend>
-            <div class="company-checkboxes">{{ field }}</div>
-            {% include "partials/company_field_errors.html" %}
-          </fieldset>
-        {% else %}
-          <div class="company-field{% if width %} company-field--{{ width }}{% endif %}">
-            <label for="{{ field.id_for_label }}" class="form-label d-block mb-1">{% if field.field.required %}<span class="text-danger" aria-hidden="true">*</span> {% endif %}{{ field.label }}</label>
-            {{ field }}
-            {% include "partials/company_field_errors.html" %}
-          </div>
-        {% endif %}
+        <div class="company-field{% if width %} company-field--{{ width }}{% endif %}">
+          <label for="{{ field.id_for_label }}" class="form-label d-block mb-1">{% if field.field.required %}<span class="text-danger" aria-hidden="true">*</span> {% endif %}{{ field.label }}</label>
+          {{ field }}
+          {% include "partials/company_field_errors.html" %}
+        </div>
       {% endfor %}
     </div>
   </fieldset>
